@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a2b57">
+  <meta name="description" content="A lock that checks how you type, not only what you type. Plain HTML, CSS and JavaScript.">
+  <title>CadenceLock: the lock that knows your rhythm</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23bfd6e6'/%3E%3Cpath d='M5 20h22M9 20v-5M16 20V8M23 20v-8' stroke='%231a2b57' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header>
+    <h1>CadenceLock</h1>
+    <p>Telegraph operators knew each other by the rhythm of their keying. This lock knows you the same way: the right words in the wrong rhythm stay out.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="enrol-title">
+      <h2 id="enrol-title">Record your rhythm</h2>
+      <form id="enrol-form" autocomplete="off">
+        <label for="enrol-input">Type a passphrase three times, the way you normally would</label>
+        <input id="enrol-input" type="text" placeholder="script wars 2026" maxlength="40"
+          autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="enrol-message">
+        <ol id="steps" aria-label="Repetitions">
+          <li>First</li>
+          <li>Second</li>
+          <li>Third</li>
+        </ol>
+        <div class="actions">
+          <button id="enrol-button" class="primary">Record 1 of 3</button>
+          <button type="button" id="restart" hidden>Start over</button>
+        </div>
+        <p id="enrol-message" class="message" role="status"></p>
+      </form>
+      <div id="enrolled" hidden>
+        <p>Your rhythm is saved in this browser, for a passphrase of <strong id="enrolled-length"></strong> characters. The passphrase itself is not stored, only a hash of it.</p>
+        <button type="button" id="forget">Delete and record again</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="unlock-title">
+      <h2 id="unlock-title">Unlock</h2>
+      <form id="unlock-form" autocomplete="off">
+        <fieldset id="unlock-fields">
+          <label for="unlock-input">Type your passphrase</label>
+          <div class="with-button">
+            <input id="unlock-input" type="text" maxlength="40"
+              autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="unlock-message">
+            <button class="primary">Unlock</button>
+          </div>
+        </fieldset>
+        <p id="unlock-message" class="message" role="status"></p>
+      </form>
+      <output id="verdict" for="unlock-input tolerance" hidden>
+        <strong id="verdict-word"></strong>
+        <span id="verdict-score"></span>
+        <small id="verdict-reason"></small>
+      </output>
+    </section>
+
+    <section class="wide" aria-labelledby="chart-title">
+      <div class="chart-head">
+        <h2 id="chart-title">Cadence</h2>
+        <p class="legend"><span class="key expected"></span> Saved <span class="key match"></span> Typed, in time <span class="key mismatch"></span> Typed, out of time</p>
+        <button type="button" id="play-saved" hidden>Play saved rhythm</button>
+        <button type="button" id="play-attempt" hidden>Play my attempt</button>
+      </div>
+      <p id="chart-empty">Start typing. Each pair of bars is the wait between two keys.</p>
+      <ol id="chart" tabindex="0" aria-label="Gaps between keys"></ol>
+    </section>
+
+    <section aria-labelledby="strict-title">
+      <h2 id="strict-title">Strictness</h2>
+      <label for="tolerance">Tolerance: <output id="tolerance-value" for="tolerance"></output></label>
+      <div class="slider">
+        <span aria-hidden="true">Strict</span>
+        <input type="range" id="tolerance" min="20" max="250" step="5" aria-describedby="tolerance-hint">
+        <span aria-hidden="true">Relaxed</span>
+      </div>
+      <p id="tolerance-hint"></p>
+      <fieldset id="modes">
+        <legend>Compare by</legend>
+        <label><input type="radio" name="mode" id="mode-strict"> <span><b>Strict milliseconds.</b> Speed and rhythm both count.</span></label>
+        <label><input type="radio" name="mode" id="mode-normalised"> <span><b>Normalised rhythm.</b> Typing everything slower or faster is fine.</span></label>
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">Last five attempts</h2>
+      <p id="history-empty">None yet.</p>
+      <table id="history-table" hidden>
+        <thead><tr><th scope="col">Time</th><th scope="col">Similarity</th><th scope="col">Result</th><th scope="col">Mode</th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
