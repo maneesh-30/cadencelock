@@ -36,6 +36,8 @@ section:nth-child(1), section:nth-child(4) { border-right: 1px solid var(--rule)
 .wide { grid-column: 1 / -1; border-block: 1px solid var(--rule); }
 
 label { display: block; margin-bottom: 6px; }
+.slider-head { margin-bottom: 6px; }
+.slider-head label { display: inline; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 input[type="text"] {
   width: 100%;

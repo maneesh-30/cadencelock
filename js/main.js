@@ -1,5 +1,5 @@
 /** Connects the two forms, the chart and the saved data. */
-import { averageTakes, PASS_MARK, scoreAttempt } from './rhythm.js';
+import { averageTakes, isDistinct, PASS_MARK, scoreAttempt } from './rhythm.js';
 import { Recorder } from './recorder.js';
 import { CadenceChart } from './cadence.js';
 import { play, stop } from './sounder.js';
@@ -51,7 +51,12 @@ $('enrol-form').addEventListener('submit', async (event) => {
   }
 
   const salt = createSalt();
-  vault.profile = { salt, hash: await hashPhrase(phrase, salt), intervals: averageTakes(takes) };
+  vault.profile = {
+    salt,
+    hash: await hashPhrase(phrase, salt),
+    intervals: averageTakes(takes),
+    isDistinct: isDistinct(takes),
+  };
   vault.history = [];
   const isSaved = save(vault);
   startEnrolment();
@@ -134,7 +139,8 @@ $('unlock-form').addEventListener('submit', async (event) => {
 
 /** The wrong words score nothing, however good the rhythm. */
 function judge() {
-  const result = scoreAttempt(vault.profile.intervals, lastAttempt.actual, vault.settings);
+  const { intervals, isDistinct: needsPattern } = vault.profile;
+  const result = scoreAttempt(intervals, lastAttempt.actual, { ...vault.settings, needsPattern });
   return lastAttempt.isPhraseRight ? result : { ...result, percent: 0, isMatch: false };
 }
 
@@ -152,7 +158,7 @@ function showAttemptChart(actual, text) {
 }
 
 function renderVerdict() {
-  const { percent, isMatch } = judge();
+  const { percent, isMatch, hasPattern } = judge();
   const { actual, text, isPhraseRight } = lastAttempt;
   showAttemptChart(actual, text);
   $('verdict').hidden = false;
@@ -160,6 +166,7 @@ function renderVerdict() {
   $('verdict-word').textContent = isMatch ? 'Unlocked' : 'Denied';
   $('verdict-score').textContent = `${Math.floor(percent)}% similar`;
   let reason = `Needs ${PASS_MARK}% or more.`;
+  if (percent >= PASS_MARK && !hasPattern) reason = 'Close in time, but the long and short gaps are not where yours are.';
   if (!isPhraseRight) reason = 'The passphrase is wrong, so the rhythm was not compared.';
   $('verdict-reason').textContent = reason;
   $('play-attempt').hidden = false;
@@ -238,6 +245,7 @@ function renderAll() {
   $('enrol-form').hidden = hasProfile;
   $('enrolled').hidden = !hasProfile;
   $('enrolled-length').textContent = hasProfile ? vault.profile.intervals.length + 1 : '';
+  $('even-note').hidden = !hasProfile || vault.profile.isDistinct;
   $('unlock-fields').disabled = !hasProfile;
   $('play-saved').hidden = !hasProfile;
   attempt.clear();

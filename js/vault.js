@@ -18,7 +18,8 @@ export function parseVault(json) {
     && Array.isArray(profile.intervals) && profile.intervals.length > 0 && profile.intervals.every(Number.isFinite);
   const tolerance = Number(settings?.tolerance);
   return {
-    profile: isProfile ? profile : null,
+    // Profiles saved before isDistinct existed are held to the stricter rule.
+    profile: isProfile ? { ...profile, isDistinct: profile.isDistinct !== false } : null,
     settings: {
       tolerance: tolerance >= 20 && tolerance <= 250 ? tolerance : DEFAULT_SETTINGS.tolerance,
       isNormalised: settings?.isNormalised === true,

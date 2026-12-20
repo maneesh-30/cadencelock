@@ -37,6 +37,7 @@ Built for Script Wars 2026 (Task 01) with plain HTML, CSS and JavaScript. No lib
 - The last five attempts with their scores
 
 **Beyond the brief**
+- **A steady beat does not get in**, even when it is close in time. The long and short gaps have to be where yours are
 - **Hear it.** Play the saved rhythm and your attempt as telegraph clicks
 - The passphrase is never stored, only a salted SHA-256 hash of it
 - A typo while recording does not spoil your profile: the gap where you fixed it is left out of the average
@@ -60,7 +61,11 @@ score = 1 - |actual - expected| / (2 × tolerance)     never below 0
 | The tolerance | 50% |
 | Twice the tolerance or more | 0% |
 
-The similarity is the plain average of all the gaps, and 70% or more unlocks. There is nothing random in it, so the same timings always give the same score.
+The similarity is the plain average of all the gaps, and it has to be 70% or more. There is nothing random in it, so the same timings always give the same score.
+
+**The long and short gaps must also fall in the right places.** The average alone has a hole: someone tapping at a steady speed is only a little out on every gap, and can score 80% without any rhythm at all. So `comparePattern()` puts the gaps in order from shortest to longest, for the saved rhythm and for the attempt, and measures how well the two orders agree (Spearman's rank correlation). The result runs from 1 for the same order to 0 for no relation, and an attempt needs 0.4. A steady beat gets 0. Because only the order counts, one hesitation does not spoil an otherwise good attempt.
+
+This check needs a pattern to look for. If your three recordings do not agree on one, because you type at an even speed, it is switched off and the page tells you so.
 
 **Normalised mode** first stretches or squeezes the attempt to last exactly as long as the saved rhythm, then scores it the same way. Typing everything at half speed is fine. Pausing in different places is not.
 
@@ -105,7 +110,7 @@ The gap is 100 ms out. `scoreGap(200, 300, tolerance)` gives:
 
 So with the default setting the answer is exactly **50%**.
 
-Dragging the slider changes `tolerance` and nothing else. The pass mark stays at 70%. A wider tolerance makes the same 100 ms matter less, so every score goes up or stays the same. Your last attempt is scored again as you drag, and the stamp can change from Denied to Unlocked in front of you.
+Dragging the slider changes `tolerance` and nothing else. The pass mark stays at 70%, and the check on the order of the gaps does not depend on it. A wider tolerance makes the same 100 ms matter less, so every score goes up or stays the same. Your last attempt is scored again as you drag, and the stamp can change from Denied to Unlocked in front of you.
 
 In the chart, a gap counts as "in time" when it scores 50% or more, which means it is within the tolerance.
 
@@ -129,7 +134,7 @@ node --test
 
 | File | Job |
 |---|---|
-| `js/rhythm.js` | `getIntervals()`, averaging and scoring |
+| `js/rhythm.js` | `getIntervals()`, averaging, scoring and comparing patterns |
 | `js/recorder.js` | Keeps one timestamp for each character |
 | `js/cadence.js` | The chart |
 | `js/sounder.js` | Plays a rhythm as clicks |

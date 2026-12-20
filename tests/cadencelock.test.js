@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { averageTakes, getIntervals, PASS_MARK, scoreAttempt, scoreGap } from '../js/rhythm.js';
+import { averageTakes, comparePattern, getIntervals, isDistinct, PASS_MARK, scoreAttempt, scoreGap } from '../js/rhythm.js';
 import { applyChange, findChange } from '../js/recorder.js';
 import { addToHistory, DEFAULT_SETTINGS, hashPhrase, parseVault } from '../js/vault.js';
 
@@ -77,6 +77,43 @@ test('normalised mode forgives speed but not a different pattern', () => {
   assert.ok(scoreAttempt(saved, slower, options).percent > 99.99);
   assert.ok(!scoreAttempt(saved, slower, { tolerance: 50 }).isMatch);
   assert.ok(!scoreAttempt(saved, even, options).isMatch);
+});
+
+// "script wars 2026" typed naturally: longer waits at the spaces and the digits.
+const NATURAL = [120, 95, 140, 110, 160, 130, 240, 150, 90, 125, 260, 210, 170, 190, 145];
+const jitter = (gaps, size) => gaps.map((gap, i) => gap + size * [1, -1, 0.5, -0.5, 0][i % 5]);
+
+test('an even beat is refused even when it is close in time', () => {
+  for (const isNormalised of [false, true]) {
+    const options = { tolerance: 100, isNormalised, needsPattern: true };
+    for (const even of [130, 156, 170]) {
+      const beat = NATURAL.map(() => even);
+      assert.ok(scoreAttempt(NATURAL, beat, options).percent >= PASS_MARK, 'the average alone would let it in');
+      assert.equal(scoreAttempt(NATURAL, beat, options).isMatch, false);
+    }
+    assert.ok(scoreAttempt(NATURAL, jitter(NATURAL, 30), options).isMatch);
+    const hesitated = jitter(NATURAL, 20).with(4, 700);
+    assert.ok(scoreAttempt(NATURAL, hesitated, { ...options, isNormalised: false }).isMatch, 'one pause is forgiven');
+  }
+});
+
+test('pattern agreement runs from 1 to -1, and a steady beat has none', () => {
+  assert.equal(comparePattern([1, 2, 3], [10, 20, 900]), 1);
+  assert.equal(comparePattern([1, 2, 3], [3, 2, 1]), -1);
+  assert.equal(comparePattern([1, 2, 3], [5, 5, 5]), 0);
+});
+
+test('someone who types evenly has no pattern to be held to', () => {
+  const takes = (...list) => list.map((intervals) => ({ intervals, corrected: intervals.map(() => false) }));
+  assert.equal(isDistinct(takes(NATURAL, jitter(NATURAL, 15), jitter(NATURAL, -15))), true);
+  assert.equal(isDistinct(takes([100, 101, 99, 100], [101, 99, 100, 100], [99, 100, 101, 100])), false);
+  assert.equal(isDistinct(takes([100, 100, 100], [100, 100, 100], [100, 100, 100])), false);
+});
+
+test('profiles saved by an earlier version still load', () => {
+  const profile = { salt: 's', hash: 'h', intervals: [100, 200] };
+  assert.deepEqual(parseVault(JSON.stringify({ profile })).profile, { ...profile, isDistinct: true });
+  assert.equal(parseVault(JSON.stringify({ profile: { ...profile, isDistinct: false } })).profile.isDistinct, false);
 });
 
 test('a missing gap scores zero', () => {

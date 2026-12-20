@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1a2b57">
   <meta name="description" content="A lock that checks how you type, not only what you type. Plain HTML, CSS and JavaScript.">
   <title>CadenceLock: the lock that knows your rhythm</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23bfd6e6'/%3E%3Cpath d='M5 20h22M9 20v-5M16 20V8M23 20v-8' stroke='%231a2b57' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='4'%20fill='%23bfd6e6'/%3E%3Cpath%20d='M5%2020h22M9%2020v-5M16%2020V8M23%2020v-8'%20stroke='%231a2b57'%20stroke-width='4'%20fill='none'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
@@ -36,6 +36,7 @@
       </form>
       <div id="enrolled" hidden>
         <p>Your rhythm is saved in this browser, for a passphrase of <strong id="enrolled-length"></strong> characters. The passphrase itself is not stored, only a hash of it.</p>
+        <p id="even-note" hidden>You typed at a fairly even speed, so there was no clear pattern to learn and only the timing is checked. For a stronger lock, record it again with a rhythm of your own.</p>
         <button type="button" id="forget">Delete and record again</button>
       </div>
     </section>
@@ -73,7 +74,7 @@
 
     <section aria-labelledby="strict-title">
       <h2 id="strict-title">Strictness</h2>
-      <label for="tolerance">Tolerance: <output id="tolerance-value" for="tolerance"></output></label>
+      <div class="slider-head"><label for="tolerance">Tolerance:</label> <output id="tolerance-value" for="tolerance"></output></div>
       <div class="slider">
         <span aria-hidden="true">Strict</span>
         <input type="range" id="tolerance" min="20" max="250" step="5" aria-describedby="tolerance-hint">
