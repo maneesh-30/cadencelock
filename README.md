@@ -46,6 +46,21 @@ Everything works from the keyboard, and good and bad gaps differ in pattern as w
 
 This is a demonstration of typing rhythm, not a real security system. Anything kept in a browser can be read or changed by whoever is using it.
 
+## User stories
+
+Every story in the brief is done, with the optional ones:
+
+- [x] A passphrase recorded three times, with the profile kept in `localStorage`: reload and it is still there
+- [x] Gaps measured with `performance.now()`, ignoring keys that repeat while held
+- [x] Paste blocked when recording and when unlocking
+- [x] Backspace, clearing and editing keep the timings matched to the text
+- [x] The **Tolerance** slider changes how strict the check is
+- [x] A chart of expected and actual gaps, for each pair of characters
+- [x] A clear unlocked or denied result, with a similarity percentage
+- [x] No console errors
+- [x] Optional: strict or normalised comparison, and the last five attempts
+- [x] The score explained and both questions answered below
+
 ## The similarity score
 
 A phrase of 16 characters has 15 gaps. Each gap is scored on its own, in `scoreGap()` ([js/rhythm.js](js/rhythm.js)):
