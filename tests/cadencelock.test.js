@@ -42,6 +42,14 @@ test('replacing a selection and editing in the middle stay in step', () => {
   assert.ok(getIntervals(times(middle)).every((gap) => gap >= 0));
 });
 
+test('typing over a selection counts the new letter, even if it looks the same', () => {
+  assert.deepEqual(findChange('hellp', 'h', 1), { start: 0, removed: 5, inserted: 1 });
+  assert.deepEqual(findChange('xaab', 'xb', 2), { start: 1, removed: 3, inserted: 1 });
+  assert.deepEqual(findChange('a', 'a', 1), { start: 0, removed: 1, inserted: 1 });
+  const entries = applyChange(type('h', 'he', 'hel'), findChange('hel', 'h', 1), 5000);
+  assert.deepEqual(times(entries), [5000]);
+});
+
 test('repeated letters are added and removed one at a time', () => {
   assert.deepEqual(times(type('a', 'aa', 'aaa', 'aa')), [100, 200]);
 });

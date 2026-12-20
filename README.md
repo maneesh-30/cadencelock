@@ -37,7 +37,7 @@ Built for Script Wars 2026 (Task 01) with plain HTML, CSS and JavaScript. No lib
 - The last five attempts with their scores
 
 **Beyond the brief**
-- **A steady beat does not get in**, even when it is close in time. The long and short gaps have to be where yours are
+- **A steady beat rarely gets in**, even when it is close in time. The long and short gaps have to be where yours are, and a longer phrase makes that harder to hit by luck
 - **Hear it.** Play the saved rhythm and your attempt as telegraph clicks
 - The passphrase is never stored, only a salted SHA-256 hash of it
 - A typo while recording does not spoil your profile: the gap where you fixed it is left out of the average
@@ -63,7 +63,7 @@ score = 1 - |actual - expected| / (2 × tolerance)     never below 0
 
 The similarity is the plain average of all the gaps, and it has to be 70% or more. There is nothing random in it, so the same timings always give the same score.
 
-**The long and short gaps must also fall in the right places.** The average alone has a hole: someone tapping at a steady speed is only a little out on every gap, and can score 80% without any rhythm at all. So `comparePattern()` puts the gaps in order from shortest to longest, for the saved rhythm and for the attempt, and measures how well the two orders agree (Spearman's rank correlation). The result runs from 1 for the same order to 0 for no relation, and an attempt needs 0.4. A steady beat gets 0. Because only the order counts, one hesitation does not spoil an otherwise good attempt.
+**The long and short gaps must also fall in the right places.** The average alone has a hole: someone tapping at a steady speed is only a little out on every gap, and can score 80% without any rhythm at all. So `comparePattern()` puts the gaps in order from shortest to longest, for the saved rhythm and for the attempt, and measures how well the two orders agree (Spearman's rank correlation). The result runs from 1 for the same order to 0 for no relation, and an attempt needs 0.4. A perfectly steady beat gets 0, and a human one usually stays close to that. Because only the order counts, one hesitation does not spoil an otherwise good attempt.
 
 This check needs a pattern to look for. If your three recordings do not agree on one, because you type at an even speed, it is switched off and the page tells you so.
 
